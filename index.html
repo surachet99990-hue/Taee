@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ถามแฟน: วันนี้เหนื่อยมั้ยคนอ้วงของเค้า</title>
+  <style>
+    :root{--bg:#fff6f8;--card:#ffffff;--accent:#ff6b81;--muted:#6b7280}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#fff 0%,var(--bg) 100%);display:flex;align-items:center;justify-content:center}
+    .wrap{width:min(520px,96vw);padding:24px}
+    .card{background:var(--card);border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(10,10,20,0.08);text-align:center}
+    h1{margin:6px 0 8px;font-size:28px;color:#111827}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .btn{background:var(--accent);color:#fff;padding:12px 18px;border-radius:12px;border:0;cursor:pointer;font-weight:700;margin:8px;min-width:140px}
+    .ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:10px 14px;border-radius:12px;cursor:pointer}
+    .screen{display:none;transition:opacity .28s ease,transform .28s ease}
+    .screen.active{display:block}
+    .heart{font-size:68px;margin:8px 0}
+    .small{color:var(--muted);font-size:14px}
+    .controls{margin-top:18px}
+    .back{background:#f3f4f6;border-radius:10px;padding:8px 12px;border:0;cursor:pointer}
+    /* simple fade */
+    .fade-in{animation:fadeIn .45s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+
+      <!-- Screen 1: question -->
+      <div id="s1" class="screen active fade-in">
+        <h1>วันนี้เหนื่อยมั้ยคนอ้วงของเค้า</h1>
+        <p class="lead">ต้องกด <b>"เหนื่อย"</b>นะ </p>
+        <div class="controls">
+          <button class="btn" id="tiredBtn">เหนื่อย</button>
+          <button class="ghost" id="notTiredBtn">ไม่เหนื่อย</button>
+        </div>
+      </div>
+
+      <!-- Screen 2: hug message -->
+      <div id="s2" class="screen fade-in">
+        <div class="heart">🤗</div>
+        <h1>กอดกันนะ</h1>
+        <p class="lead">กอดอุ่นๆจากdekauan kao ter EiEi </p>
+        <div class="controls">
+          <button class="btn" id="nextToLove">ต่อไป</button>
+          <button class="back" id="backToQ">ย้อนกลับ</button>
+        </div>
+      </div>
+
+      <!-- Screen 3: love message -->
+      <div id="s3" class="screen fade-in">
+        <div class="heart">❤️</div>
+        <h1>รักอ้วงนะคั้บ </h1>
+        <p class="lead">อิๆมาบอกให้เธอหายเหนื่อย</p>
+        <div style="margin-top:14px">
+          <button class="btn" id="restart">ส่งอีกครั้ง</button>
+          <button class="ghost" id="shareBtn">แชร์ลิงก์นี้</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Simple screen navigation
+    const s1 = document.getElementById('s1');
+    const s2 = document.getElementById('s2');
+    const s3 = document.getElementById('s3');
+    function show(el){[s1,s2,s3].forEach(s=>s.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    document.getElementById('tiredBtn').addEventListener('click', ()=>{
+      show(s2);
+      // optional tiny animation or sound
+      // trigger small heart animation
+      confettiHearts();
+    });
+    document.getElementById('notTiredBtn').addEventListener('click', ()=>{
+      // if not tired, still show love quickly
+      show(s3);
+      confettiHearts();
+    });
+    document.getElementById('nextToLove').addEventListener('click', ()=>{ show(s3); confettiHearts(); });
+    document.getElementById('backToQ').addEventListener('click', ()=>{ show(s1); });
+    document.getElementById('restart').addEventListener('click', ()=>{ show(s1); });
+    document.getElementById('shareBtn').addEventListener('click', ()=>{
+      // Try to use Web Share API if available
+      const text = 'มีคนถามว่าเหนื่อยมั้ย — กดดูสิ! ❤️';
+      if(navigator.share){ navigator.share({title:'สำหรับคนพิเศษ',text,url:location.href}).catch(()=>alert('ไม่สามารถแชร์ได้')) }
+      else{ prompt('คัดลอกลิงก์เพื่อแชร์', location.href) }
+    });
+
+    // small confetti hearts (canvas-free) — create floating hearts elements
+    function confettiHearts(){
+      for(let i=0;i<18;i++){
+        const span = document.createElement('span');
+        span.textContent = i%2? '❤️':'🤍';
+        span.style.position='fixed';
+        span.style.left = (20 + Math.random()*60)+'%';
+        span.style.top = (30 + Math.random()*40)+'%';
+        span.style.fontSize = (12+Math.random()*28)+'px';
+        span.style.opacity = '0';
+        span.style.transition = 'transform 900ms cubic-bezier(.2,.8,.2,1), opacity 900ms';
+        document.body.appendChild(span);
+        requestAnimationFrame(()=>{ span.style.opacity='1'; span.style.transform = 'translateY(-120px) scale(1.2) rotate('+ (Math.random()*60-30) +'deg)'});
+        setTimeout(()=>{ span.style.opacity='0'; span.style.transform = 'translateY(-220px)'; },700);
+        setTimeout(()=>span.remove(),1400);
+      }
+    }
+
+    // keyboard accessibility: Enter triggers primary button
+    document.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){
+        const active = document.querySelector('.screen.active');
+        if(active===s1) document.getElementById('tiredBtn').click();
+        else if(active===s2) document.getElementById('nextToLove').click();
+        else if(active===s3) document.getElementById('restart').click();
+      }
+    });
+  </script>
+</body>
+</html>
